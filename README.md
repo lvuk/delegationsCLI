@@ -1,6 +1,6 @@
 # AmIDelegated 🤾
 
-**Never miss a handball referee delegation again!**
+**Never miss a handball delegation again!**
 
 `amidelegated` is a command-line tool that automatically checks the UHRS handball delegation website and tells you if you're assigned to any matches in the next 7 days. Simple, fast, and beautiful.
 
