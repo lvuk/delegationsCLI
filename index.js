@@ -295,7 +295,7 @@ function displayDelegations(delegations, searchName) {
       console.log();
 
       // Referees - highlight the search name
-      console.log(chalk.magenta('    🎽 Referees:'));
+      console.log(chalk.magenta('    👨‍⚖️ Referees:'));
       match.referees.forEach((ref) => {
         const isYou = normalizeText(ref).includes(normalizeText(searchName));
         if (isYou) {
