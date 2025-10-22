@@ -1,9 +1,12 @@
 {
-  "name": "handball-delegations-checker",
+  "name": "amidelegated",
   "version": "1.0.0",
   "description": "CLI tool to check handball referee delegations",
   "main": "index.js",
   "type": "module",
+  "bin": {
+    "amidelegated": "./index.js"
+  },
   "scripts": {
     "start": "node index.js"
   },
