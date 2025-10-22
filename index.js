@@ -21,7 +21,7 @@ function getDateRange() {
 
   return {
     from: formatDate(today),
-    to: formatDate(endDate)
+    to: formatDate(endDate),
   };
 }
 
@@ -55,7 +55,9 @@ function parseDelegations(html, debug = false) {
     if (debug) console.log('Header found:', headerText);
 
     // Parse the header (format: "DD.MM.YYYY.: LOCATION, VENUE: COMPETITION")
-    const headerMatch = headerText.match(/^(\d{2}\.\d{2}\.\d{4})\.?:\s*(.+?):\s*(.+)/);
+    const headerMatch = headerText.match(
+      /^(\d{2}\.\d{2}\.\d{4})\.?:\s*(.+?):\s*(.+)/
+    );
     if (!headerMatch) return;
 
     const currentDate = headerMatch[1];
@@ -64,13 +66,23 @@ function parseDelegations(html, debug = false) {
 
     // Extract age group and gender (e.g., "U11 - muški" or "U14 - žene")
     const ageGroupMatch = competitionInfo.match(/(U\d+)\s*-\s*(muški|žene)/i);
-    const ageGroup = ageGroupMatch ? `${ageGroupMatch[1]} - ${ageGroupMatch[2]}` : '';
+    const ageGroup = ageGroupMatch
+      ? `${ageGroupMatch[1]} - ${ageGroupMatch[2]}`
+      : '';
 
     // Extract league/competition name (e.g., "1. HRL")
     const leagueMatch = competitionInfo.match(/^([^U]+)/);
     const league = leagueMatch ? leagueMatch[1].trim() : '';
 
-    if (debug) console.log('Parsed - Date:', currentDate, 'Venue:', currentVenue, 'Competition:', competitionInfo);
+    if (debug)
+      console.log(
+        'Parsed - Date:',
+        currentDate,
+        'Venue:',
+        currentVenue,
+        'Competition:',
+        competitionInfo
+      );
 
     // Extract the index number from the header span ID (e.g., gvCustomers1_lblKoloNested_11 -> 11)
     const headerId = $(headerSpan).attr('id');
@@ -79,62 +91,73 @@ function parseDelegations(html, debug = false) {
     if (!headerIndex) return;
 
     // Find the corresponding matches container (gvOrders1_X)
-    const matchesContainer = $(`table[id="gvCustomers1_gvOrders1_${headerIndex}"]`);
+    const matchesContainer = $(
+      `table[id="gvCustomers1_gvOrders1_${headerIndex}"]`
+    );
 
     if (!matchesContainer.length) {
-      if (debug) console.log('No matches container found for index', headerIndex);
+      if (debug)
+        console.log('No matches container found for index', headerIndex);
       return;
     }
 
     // Find all match entries within this container
-    matchesContainer.find('span[id*="lblUtakmicaDektop"]').each((j, matchSpan) => {
-      const matchText = $(matchSpan).text().trim();
+    matchesContainer
+      .find('span[id*="lblUtakmicaDektop"]')
+      .each((j, matchSpan) => {
+        const matchText = $(matchSpan).text().trim();
 
-      // Parse match (format: "HH:MM: Team1 - Team2")
-      const matchPattern = /^(\d{2}:\d{2}):\s*(.+?)\s*-\s*(.+)$/;
-      const matchMatch = matchText.match(matchPattern);
+        // Parse match (format: "HH:MM: Team1 - Team2")
+        const matchPattern = /^(\d{2}:\d{2}):\s*(.+?)\s*-\s*(.+)$/;
+        const matchMatch = matchText.match(matchPattern);
 
-      if (!matchMatch) return;
+        if (!matchMatch) return;
 
-      const time = matchMatch[1];
-      const homeTeam = matchMatch[2].trim();
-      const awayTeam = matchMatch[3].trim();
+        const time = matchMatch[1];
+        const homeTeam = matchMatch[2].trim();
+        const awayTeam = matchMatch[3].trim();
 
-      // Extract the match index from the span ID
-      const matchId = $(matchSpan).attr('id');
-      const matchIndex = matchId.match(/_(\d+)$/)?.[1];
+        // Extract the match index from the span ID
+        const matchId = $(matchSpan).attr('id');
+        const matchIndex = matchId.match(/_(\d+)$/)?.[1];
 
-      // Find referee and delegate info for this match
-      const ref1Span = $(`#gvCustomers1_gvOrders1_${headerIndex}_lblSudacA_${matchIndex}`);
-      const ref2Span = $(`#gvCustomers1_gvOrders1_${headerIndex}_lblSudacB_${matchIndex}`);
-      const delegateSpan = $(`#gvCustomers1_gvOrders1_${headerIndex}_lblDelegat_${matchIndex}`);
+        // Find referee and delegate info for this match
+        const ref1Span = $(
+          `#gvCustomers1_gvOrders1_${headerIndex}_lblSudacA_${matchIndex}`
+        );
+        const ref2Span = $(
+          `#gvCustomers1_gvOrders1_${headerIndex}_lblSudacB_${matchIndex}`
+        );
+        const delegateSpan = $(
+          `#gvCustomers1_gvOrders1_${headerIndex}_lblDelegat_${matchIndex}`
+        );
 
-      const ref1 = ref1Span.text().replace('Suci:', '').trim();
-      const ref2 = ref2Span.text().replace('-', '').trim();
-      const delegate = delegateSpan.text().replace('Delegat:', '').trim();
+        const ref1 = ref1Span.text().replace('Suci:', '').trim();
+        const ref2 = ref2Span.text().replace('-', '').trim();
+        const delegate = delegateSpan.text().replace('Delegat:', '').trim();
 
-      const matchInfo = {
-        date: currentDate,
-        venue: currentVenue,
-        time: time,
-        homeTeam: homeTeam,
-        awayTeam: awayTeam,
-        referees: [],
-        delegate: delegate,
-        ageGroup: ageGroup,
-        league: league,
-        competitionInfo: competitionInfo
-      };
+        const matchInfo = {
+          date: currentDate,
+          venue: currentVenue,
+          time: time,
+          homeTeam: homeTeam,
+          awayTeam: awayTeam,
+          referees: [],
+          delegate: delegate,
+          ageGroup: ageGroup,
+          league: league,
+          competitionInfo: competitionInfo,
+        };
 
-      if (ref1 && ref1 !== '-') matchInfo.referees.push(ref1);
-      if (ref2 && ref2 !== '-') matchInfo.referees.push(ref2);
+        if (ref1 && ref1 !== '-') matchInfo.referees.push(ref1);
+        if (ref2 && ref2 !== '-') matchInfo.referees.push(ref2);
 
-      delegations.push(matchInfo);
+        delegations.push(matchInfo);
 
-      if (debug) {
-        console.log('Match found:', matchInfo);
-      }
-    });
+        if (debug) {
+          console.log('Match found:', matchInfo);
+        }
+      });
   });
 
   return delegations;
@@ -154,7 +177,7 @@ function normalizeText(text) {
 function findMyDelegations(delegations, searchName) {
   const normalizedSearch = normalizeText(searchName);
 
-  const myDelegations = delegations.filter(d => {
+  const myDelegations = delegations.filter((d) => {
     const allNames = [...d.referees, d.delegate].join(' ');
     const normalizedNames = normalizeText(allNames);
     return normalizedNames.includes(normalizedSearch);
@@ -167,7 +190,7 @@ function findMyDelegations(delegations, searchName) {
 function groupByTournament(delegations) {
   const tournaments = {};
 
-  delegations.forEach(match => {
+  delegations.forEach((match) => {
     // Create a unique key for each tournament
     const key = `${match.date}|${match.venue}|${match.competitionInfo}`;
 
@@ -178,7 +201,7 @@ function groupByTournament(delegations) {
         ageGroup: match.ageGroup,
         league: match.league,
         competitionInfo: match.competitionInfo,
-        matches: []
+        matches: [],
       };
     }
 
@@ -199,8 +222,14 @@ function displayDelegations(delegations, searchName) {
   console.log(); // Empty line after spinner
 
   if (delegations.length === 0) {
-    console.log(chalk.yellow('⚠️  No delegations found for') + chalk.bold.yellow(` "${searchName}" `) + chalk.yellow('in the next 7 days.'));
-    console.log(chalk.dim('   Try checking again later or verify your name spelling.'));
+    console.log(
+      chalk.yellow('⚠️  No delegations found for') +
+        chalk.bold.yellow(` "${searchName}" `) +
+        chalk.yellow('in the next 7 days.')
+    );
+    console.log(
+      chalk.dim('   Try checking again later or verify your name spelling.')
+    );
     return;
   }
 
@@ -209,47 +238,91 @@ function displayDelegations(delegations, searchName) {
   const totalMatches = delegations.length;
 
   // Header
-  console.log(chalk.bold.green('✓ Found ') + chalk.bold.white(totalMatches) + chalk.bold.green(` match${totalMatches > 1 ? 'es' : ''} in `) + chalk.bold.white(tournaments.length) + chalk.bold.green(` tournament${tournaments.length > 1 ? 's' : ''} for `) + chalk.bold.cyan(`"${searchName}"`));
+  console.log(
+    chalk.bold.green('✓ Found ') +
+      chalk.bold.white(totalMatches) +
+      chalk.bold.green(` match${totalMatches > 1 ? 'es' : ''} in `) +
+      chalk.bold.white(tournaments.length) +
+      chalk.bold.green(` tournament${tournaments.length > 1 ? 's' : ''} for `) +
+      chalk.bold.cyan(`"${searchName}"`)
+  );
   console.log(chalk.dim('═'.repeat(80)));
   console.log();
 
   // Display each tournament
   tournaments.forEach((tournament, tournamentIndex) => {
     // Tournament header with colored background
-    console.log(chalk.bgMagenta.white.bold(` 🏆 TOURNAMENT ${tournamentIndex + 1} `));
+    console.log(
+      chalk.bgMagenta.white.bold(` 🏆 TOURNAMENT ${tournamentIndex + 1} `)
+    );
     console.log();
 
     // Tournament details
-    console.log(chalk.yellow('  📅 Date:       ') + chalk.white.bold(tournament.date));
-    console.log(chalk.yellow('  📍 Venue:      ') + chalk.white(tournament.venue));
-    console.log(chalk.yellow('  🎯 Age Group:  ') + chalk.white.bold(tournament.ageGroup));
-    console.log(chalk.yellow('  🏅 League:     ') + chalk.dim(tournament.league));
+    console.log(
+      chalk.yellow('  📅 Date:       ') + chalk.white.bold(tournament.date)
+    );
+    console.log(
+      chalk.yellow('  📍 Venue:      ') + chalk.white(tournament.venue)
+    );
+    console.log(
+      chalk.yellow('  🎯 Age Group:  ') + chalk.white.bold(tournament.ageGroup)
+    );
+    console.log(
+      chalk.yellow('  🏅 League:     ') + chalk.dim(tournament.league)
+    );
     console.log(chalk.dim('  ' + '┈'.repeat(76)));
     console.log();
 
     // Display matches in this tournament
     tournament.matches.forEach((match, matchIndex) => {
       // Match header
-      console.log(chalk.bgCyan.black.bold(` ⏱️  ${match.time} - Match ${matchIndex + 1}/${tournament.matches.length} `));
+      console.log(
+        chalk.bgCyan.black.bold(
+          ` ⏱️  ${match.time} - Match ${matchIndex + 1}/${
+            tournament.matches.length
+          } `
+        )
+      );
       console.log();
 
       // Match details
-      console.log(chalk.cyan('    🤾 ') + chalk.white.bold(match.homeTeam) + chalk.dim(' vs ') + chalk.white.bold(match.awayTeam));
+      console.log(
+        chalk.cyan('    🤾 ') +
+          chalk.white.bold(match.homeTeam) +
+          chalk.dim(' vs ') +
+          chalk.white.bold(match.awayTeam)
+      );
       console.log();
 
       // Referees - highlight the search name
       console.log(chalk.magenta('    🎽 Referees:'));
-      match.referees.forEach(ref => {
-        const isYou = ref.toLowerCase().includes(searchName.toLowerCase());
+      match.referees.forEach((ref) => {
+        const isYou = normalizeText(ref).includes(normalizeText(searchName));
         if (isYou) {
-          console.log(chalk.magenta('       ') + chalk.bold.green('→ ' + ref) + chalk.green(' (You!)'));
+          console.log(
+            chalk.magenta('       ') +
+              chalk.bold.green('→ ' + ref) +
+              chalk.green(' (You!)')
+          );
         } else {
           console.log(chalk.magenta('       ') + chalk.white(ref));
         }
       });
 
-      // Delegate
-      console.log(chalk.blue('    👔 Delegate: ') + chalk.white(match.delegate));
+      // Delegate - also highlight if it's you
+      const isDelegateYou = normalizeText(match.delegate).includes(
+        normalizeText(searchName)
+      );
+      if (isDelegateYou) {
+        console.log(
+          chalk.blue('    👔 Delegate: ') +
+            chalk.bold.green(match.delegate + ' (You!)')
+        );
+      } else {
+        console.log(
+          chalk.blue('    👔 Delegate: ') + chalk.white(match.delegate)
+        );
+      }
 
       // Match separator (not after last match)
       if (matchIndex < tournament.matches.length - 1) {
@@ -266,7 +339,11 @@ function displayDelegations(delegations, searchName) {
   });
 
   // Summary footer
-  console.log(chalk.green.bold('🎯 Good luck with your ') + chalk.white.bold(`${totalMatches} match${totalMatches > 1 ? 'es' : ''}`) + chalk.green.bold('!'));
+  console.log(
+    chalk.green.bold('🎯 Good luck with your ') +
+      chalk.white.bold(`${totalMatches} match${totalMatches > 1 ? 'es' : ''}`) +
+      chalk.green.bold('!')
+  );
   console.log();
 }
 
@@ -276,37 +353,57 @@ async function main() {
 
   // Welcome banner
   console.log();
-  console.log(chalk.bold.cyan('╔═══════════════════════════════════════════════════╗'));
-  console.log(chalk.bold.cyan('║') + chalk.bold.white('   🤾  HANDBALL REFEREE DELEGATIONS CHECKER  🤾   ') + chalk.bold.cyan('║'));
-  console.log(chalk.bold.cyan('╚═══════════════════════════════════════════════════╝'));
+  console.log(
+    chalk.bold.cyan('╔═══════════════════════════════════════════════════╗')
+  );
+  console.log(
+    chalk.bold.cyan('║') +
+      chalk.bold.white('   🤾  HANDBALL REFEREE DELEGATIONS CHECKER  🤾   ') +
+      chalk.bold.cyan(' ║')
+  );
+  console.log(
+    chalk.bold.cyan('╚═══════════════════════════════════════════════════╝')
+  );
   console.log();
 
   if (args.length === 0) {
     console.log(chalk.red('❌ Error: No name provided'));
     console.log();
-    console.log(chalk.yellow('Usage:') + chalk.white(' node index.js ') + chalk.cyan('<your-name>'));
-    console.log(chalk.yellow('Example:') + chalk.white(' node index.js ') + chalk.green('"John Doe"'));
+    console.log(
+      chalk.yellow('Usage:') +
+        chalk.white(' node index.js ') +
+        chalk.cyan('<your-name>')
+    );
+    console.log(
+      chalk.yellow('Example:') +
+        chalk.white(' node index.js ') +
+        chalk.green('"John Doe"')
+    );
     console.log();
     process.exit(1);
   }
 
   // Enable debug mode if --debug flag is passed
   const debug = args.includes('--debug');
-  const nameArgs = args.filter(arg => arg !== '--debug');
+  const nameArgs = args.filter((arg) => arg !== '--debug');
   const searchName = nameArgs.join(' ');
 
   const { from, to } = getDateRange();
 
   // Show search parameters
-  console.log(chalk.dim('  🔍 Searching for:  ') + chalk.bold.white(searchName));
-  console.log(chalk.dim('  📆 Date range:     ') + chalk.white(`${from} → ${to}`));
+  console.log(
+    chalk.dim('  🔍 Searching for:  ') + chalk.bold.white(searchName)
+  );
+  console.log(
+    chalk.dim('  📆 Date range:     ') + chalk.white(`${from} → ${to}`)
+  );
   console.log();
 
   // Create spinner
   const spinner = ora({
     text: 'Initializing...',
     color: 'cyan',
-    spinner: 'dots12'
+    spinner: 'dots12',
   }).start();
 
   const html = await fetchDelegations(from, to, spinner);
