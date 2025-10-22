@@ -138,32 +138,41 @@ After running the command, you'll see:
    - 🏅 League (1. HRL, 2. HRL, etc.)
    - ⏱️ Match times
    - 🤾 Team matchups
-   - 🎽 Referees (your name highlighted in green)
+   - 👨‍⚖️ Referees (your name highlighted in green)
    - 👔 Delegate name
 
 ### Example Output
 
 ```
 ╔═══════════════════════════════════════════════════╗
-║   🤾  HANDBALL REFEREE DELEGATIONS CHECKER  🤾   ║
+║   🤾  HANDBALL REFEREE DELEGATIONS CHECKER  🤾    ║
 ╚═══════════════════════════════════════════════════╝
 
   🔍 Searching for:  Luka Vuk
   📆 Date range:     2025-10-22 → 2025-10-29
 
 ✓ Found 4 matches in 1 tournament for "Luka Vuk"
+════════════════════════════════════════════════════════════════════════════════
 
  🏆 TOURNAMENT 1
+
   📅 Date:       25.10.2025
   📍 Venue:      TENJA, SD OŠ TENJA
   🎯 Age Group:  U11 - muški
   🏅 League:     1. HRL
+  ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
 
  ⏱️  10:00 - Match 1/4
+
     🤾 RK Osijek vs RK Tenja
-    🎽 Referees:
+
+    👨‍⚖️ Referees:
        → Luka VUK (You!)
     👔 Delegate: Slobodan BOŽANOVIĆ
+
+────────────────────────────────────────────────────────────────────────────────
+
+🎯 Good luck with your 4 matches!
 ```
 
 ### No Delegations Found
