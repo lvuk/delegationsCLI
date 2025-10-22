@@ -140,11 +140,24 @@ function parseDelegations(html, debug = false) {
   return delegations;
 }
 
+// Normalize Croatian characters for flexible matching
+function normalizeText(text) {
+  return text
+    .toLowerCase()
+    .normalize('NFD') // Decompose combined characters
+    .replace(/[\u0300-\u036f]/g, '') // Remove diacritics
+    .replace(/đ/g, 'd') // Handle Croatian đ specifically
+    .replace(/Đ/g, 'd');
+}
+
 // Search for a specific name in delegations
 function findMyDelegations(delegations, searchName) {
+  const normalizedSearch = normalizeText(searchName);
+
   const myDelegations = delegations.filter(d => {
-    const allNames = [...d.referees, d.delegate].join(' ').toLowerCase();
-    return allNames.includes(searchName.toLowerCase());
+    const allNames = [...d.referees, d.delegate].join(' ');
+    const normalizedNames = normalizeText(allNames);
+    return normalizedNames.includes(normalizedSearch);
   });
 
   return myDelegations;
